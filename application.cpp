@@ -1,6 +1,7 @@
 #include <cstdlib>
 #include <iostream>
 #include <filesystem>
+#include <map>
 
 #include "library.h"
 
@@ -8,6 +9,7 @@ class container {
 public:
 	virtual int get_contents() const = 0;
 	virtual void set_contents(int stuff) = 0;
+	virtual void print(int stuff) const = 0;
 	virtual ~container() {}
 };
 
@@ -20,9 +22,10 @@ public:
 
 class box : public container {
 	int stuff;
+	std::string color;
 public:
-	box(int stuff)
-		: stuff(stuff)
+	box(int stuff, std::string const& color)
+		: stuff(stuff), color(color)
 	{		
 	}
 
@@ -33,7 +36,31 @@ public:
 	void set_contents(int stuff) override {
 		this->stuff = stuff;
 	}
+
+	virutal void print(int stuff) const override {
+		std::cout << "I am a " << color << " box with " << get_contents() << " inside\n";
+	}
 };
+
+class mini_box : public container {
+	str::string color;
+public:
+	mini_box(std::string const& color)
+		: color(color) {		
+	}
+
+	virtual void print(int stuff) const {
+		std::cout << "I am a " << color << " mini box with a " << stuff << " inside\n";
+	}
+
+	int get_contents() override {
+		throw std::logic_error("mini box does not store its contents");
+	}
+
+	void set_contents(int stuff) override {
+		throw std::logic_error("contents of mini box cannot be changed");
+	}
+}
 
 class Tree {
 	std::vector<Tree> children;
@@ -67,6 +94,10 @@ public:
 		throw std::logic_error("Cannot set contents of box of containers");
 	}
 
+	virtual void print(int stuff) const override {
+		std::cout << "I am a box of containers with " << get_contents() << "total things inside\n";
+	}
+
 };
 
 class reporter : public container_decorator {
@@ -95,6 +126,12 @@ public:
 
 		target.set_contents(stuff);
 	}
+
+	virtual void print(int stuff) const override {
+		std::cout << "I am a reporter of";
+		target.print(int stuff);
+	}
+
 };
 
 class keeper : public container_decorator {
@@ -115,6 +152,12 @@ public:
 
 		target.set_contents(stuff);
 	}
+
+	virtual void print(int stuff) const override {
+		std::cout << "I am a keeper of";
+		target.print(int stuff);
+	}
+
 }
 
 void user_of_containers(container& b)
@@ -124,6 +167,17 @@ void user_of_containers(container& b)
 	b.set_contents(i);
 }
 
+class mini_box_factory {
+	std::map<std::string, mini_box*> mini_box_pool;
+public:
+	// !!!
+	mini_box* getMiniBox(std::string const& color) const {
+		if (!mini_box_pool.contains(color))
+			mini_box_pool[color] = new mini_box(color);
+		return mini_box_pool[color];
+	}
+};
+
 int main()
 {
 	box b(42);
@@ -132,4 +186,13 @@ int main()
 	keeper k(r);
 	
 	user_of_containers(k);
+
+	mini_box_factory factory;
+	std::vector<container*> containers;
+	for(int i = 1; i <= 100; i++) {
+		containers.push_back(mini_box_factory.get_mini_box(i % 2 == 0 ? "red" : "blue"));			
+	}
+
+	for(int i = 1; i <= 100; i++)
+		containers->print(i);
 }

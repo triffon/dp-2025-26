@@ -35,6 +35,40 @@ public:
 	}
 };
 
+class Tree {
+	std::vector<Tree> children;
+public:
+	void addChild(Tree&& t) {
+		children.push_back(std::move(t));
+	}
+};
+
+class box_of_containers : public container {
+	std::vector<container*> children;
+public:
+/*
+	void add_child(container const& child) {
+		children.push_back(child->clone());
+	}
+*/
+	void add_child(container* child) {
+		// !!!!
+		children.push_back(child);
+	}
+
+	int get_contents() const override {
+		int sum = 0;
+		for(container* child : children)
+			sum += child->get_contents();
+		return sum;
+	}
+
+	void set_contents() override {
+		throw std::logic_error("Cannot set contents of box of containers");
+	}
+
+};
+
 class reporter : public container_decorator {
 	container& target;
 
